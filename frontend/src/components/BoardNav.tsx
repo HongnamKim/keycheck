@@ -2,7 +2,8 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import type { BoardFilter } from "@/lib/api";
-import { navCurrent, salesNavCurrent } from "@/lib/query";
+import { SHOPPING_LIST_INFO } from "@/lib/format";
+import { navCurrent, salesNavCurrent, shoppingNavCurrent } from "@/lib/query";
 import FreshListLink from "./FreshListLink";
 import styles from "./BoardNav.module.css";
 
@@ -34,6 +35,9 @@ export function BoardNavLinks({ pathname = "", boardParam = null }: { pathname?:
       ))}
       <FreshListLink href="/sales" className={styles.link} aria-current={salesNavCurrent(pathname)}>
         국내 판매
+      </FreshListLink>
+      <FreshListLink href="/shopping" className={styles.link} aria-current={shoppingNavCurrent(pathname)}>
+        {SHOPPING_LIST_INFO.title}
       </FreshListLink>
     </nav>
   );

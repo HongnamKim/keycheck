@@ -1,0 +1,46 @@
+.picture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--color-divider);
+  color: var(--color-muted);
+}
+
+.drawing {
+  width: 72px;
+  height: 72px;
+}
+
+.detail .drawing {
+  width: 112px;
+  height: 112px;
+}
+
+.note {
+  font-family: var(--font-code);
+  font-size: 12px;
+}
+
+.photo {
+  position: relative;
+  background: var(--color-surface);
+}
+
+.image {
+  object-fit: contain;
+}
+
+.credit {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 11px;
+}

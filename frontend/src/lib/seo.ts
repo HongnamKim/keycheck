@@ -1,7 +1,7 @@
 /** 검색 노출·링크 미리보기용 메타데이터(설계 3.3). 순수 함수만 둔다 */
 
 import type { Metadata, MetadataRoute } from "next";
-import type { Board, Category, PostDetail, SaleDetail, SitemapPost } from "./api";
+import type { Board, Category, PostDetail, SaleDetail, ShoppingSitemapItem, SitemapPost, SwitchDetail } from "./api";
 import { boardLabel, displayTitle } from "./format";
 import { vendorLabel } from "./saleStatus";
 
@@ -136,6 +136,21 @@ export function saleMetadata(sale: SaleDetail): Metadata {
   };
 }
 
+/** 부품 가격 상세의 메타데이터. 제목은 "{브랜드} {이름} 가격 비교" */
+export function shoppingMetadata(detail: SwitchDetail): Metadata {
+  const path = `/shopping/${detail.key}`;
+  const name = `${detail.brand} ${detail.nameKo}`;
+  return {
+    title: `${name} 가격 비교`,
+    description:
+      detail.shopCount > 0
+        ? `국내 몰 ${detail.shopCount}곳의 ${name} 가격을 개당 가격으로 비교해요.`
+        : `국내 몰의 ${name} 가격을 모아 봐요.`,
+    alternates: { canonical: path },
+    openGraph: siteOpenGraph(path),
+  };
+}
+
 /**
  * 메인·목록의 openGraph. 페이지가 openGraph를 두면 레이아웃 것을 통째로 바꿔 파일로 붙던 사이트 기본 카드도 빠지므로,
  * 사이트 이름·언어와 기본 카드(app/opengraph-image)를 다시 둔다. path는 그 페이지의 canonical 주소다
@@ -179,9 +194,14 @@ export function jsonLdHtml(data: object): string {
 
 /**
  * 사이트맵 항목. 메인과 두 목록, 국내 판매 목록, 요약이 끝난 글과 판매 글을 절대 주소로 담는다(목록 필터 주소는 canonical과 같이 뺀다).
- * 글과 판매 글의 lastModified(요약을 마친 시각, 판매 글의 갱신 시각)는 알 때만 넣는다
+ * 글과 판매 글의 lastModified(요약을 마친 시각, 판매 글의 갱신 시각)는 알 때만 넣는다.
+ * 그 뒤에 부품 가격 목록과 상품 상세를 담는다
  */
-export function sitemapEntries(posts: SitemapPost[], sales: SitemapPost[]): MetadataRoute.Sitemap {
+export function sitemapEntries(
+  posts: SitemapPost[],
+  sales: SitemapPost[],
+  products: ShoppingSitemapItem[],
+): MetadataRoute.Sitemap {
   return [
     { url: SITE_URL },
     { url: `${SITE_URL}/ic` },
@@ -194,6 +214,11 @@ export function sitemapEntries(posts: SitemapPost[], sales: SitemapPost[]): Meta
     ...sales.map((sale) => ({
       url: `${SITE_URL}/sales/${sale.id}`,
       ...(sale.lastModified ? { lastModified: sale.lastModified } : {}),
+    })),
+    { url: `${SITE_URL}/shopping` },
+    ...products.map((product) => ({
+      url: `${SITE_URL}/shopping/${product.key}`,
+      ...(product.lastModified ? { lastModified: product.lastModified } : {}),
     })),
   ];
 }
