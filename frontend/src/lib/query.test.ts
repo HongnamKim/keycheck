@@ -9,6 +9,7 @@ import {
   parsePostId,
   postHref,
   salesNavCurrent,
+  shoppingNavCurrent,
   subOptions,
   withCategory,
 } from "./query";
@@ -257,5 +258,13 @@ describe("salesNavCurrent", () => {
     expect(salesNavCurrent("/sales")).toBe("page");
     expect(salesNavCurrent("/sales/12")).toBe("true");
     expect(salesNavCurrent("/ic")).toBeUndefined();
+  });
+});
+
+describe("shoppingNavCurrent", () => {
+  it("부품 가격 메뉴 밑줄", () => {
+    expect(shoppingNavCurrent("/shopping")).toBe("page");
+    expect(shoppingNavCurrent("/shopping/cherry-mx2a-black")).toBe("true");
+    expect(shoppingNavCurrent("/sales")).toBeUndefined();
   });
 });

@@ -1,0 +1,196 @@
+/* 데스크톱: 한 줄(몰 · 가격 · 상태 · 사러 가기). 600px 미만: 따로 쌓인 카드, 사러 가기는 가격 바로 밑 오른쪽 끝 */
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 170px auto;
+  grid-template-areas: "shop price status buy";
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-divider);
+  list-style: none;
+}
+
+.card:last-child {
+  border-bottom: none;
+}
+
+.dim {
+  opacity: 0.55;
+}
+
+.shop {
+  grid-area: shop;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.shopName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.shopLabel {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.channel {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.variant {
+  font-size: 14px;
+  color: var(--color-text-body);
+}
+
+.chip {
+  padding: 1px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--color-text-body);
+}
+
+.price {
+  grid-area: price;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cheapest {
+  padding: 1px 6px;
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.unitLabel {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.amount {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.subPrice {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.status {
+  grid-area: status;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.stock {
+  color: var(--color-text-body);
+}
+
+.low {
+  color: var(--color-accent);
+}
+
+.checked {
+  font-family: var(--font-code);
+  font-size: 12px;
+}
+
+.staleNote {
+  color: var(--color-text-body);
+}
+
+.buyArea {
+  grid-area: buy;
+}
+
+.buy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-text);
+  border-radius: 6px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.buy:hover {
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+@media (max-width: 599px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "shop price"
+      "status price"
+      "status buy";
+    align-items: start;
+    gap: 6px 12px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+  }
+
+  .card:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .price {
+    gap: 4px;
+  }
+
+  .amount {
+    font-size: 24px;
+  }
+
+  .buyArea {
+    margin-top: 6px;
+    justify-self: end;
+  }
+}

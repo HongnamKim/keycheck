@@ -4,6 +4,7 @@ import {
   applyBatch,
   fromSnapshot,
   otherSnapshotKeys,
+  readGridSnapshot,
   readSnapshot,
   snapshotKey,
   snapshotKeys,
@@ -133,6 +134,32 @@ describe("readSnapshot", () => {
       expect(readSnapshot(raw, now)).toBeNull();
     },
   );
+});
+
+describe("readGridSnapshot", () => {
+  const now = Date.parse("2026-12-13T12:00:00Z");
+  const saved = { count: 96, scrollY: 2400, savedAt: now - 10 * 60_000 };
+
+  it("30분 이내 저장본은 그대로 읽는다", () => {
+    expect(readGridSnapshot(JSON.stringify(saved), now)).toEqual(saved);
+  });
+
+  it("30분이 지난 저장본은 버린다", () => {
+    expect(readGridSnapshot(JSON.stringify({ ...saved, savedAt: now - 31 * 60_000 }), now)).toBeNull();
+  });
+
+  it.each([
+    [null],
+    ["not json"],
+    ["null"],
+    [JSON.stringify({ ...saved, count: "96" })],
+    [JSON.stringify({ ...saved, count: 0 })],
+    [JSON.stringify({ ...saved, scrollY: "1" })],
+    // 무한 스크롤 목록(게시글·판매 소식)의 저장본 모양
+    [JSON.stringify({ items: [], nextCursor: null, hasMore: true, scrollY: 0, savedAt: now })],
+  ])("없거나 깨진 값 %j → null", (raw) => {
+    expect(readGridSnapshot(raw, now)).toBeNull();
+  });
 });
 
 describe("fromSnapshot", () => {

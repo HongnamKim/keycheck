@@ -188,6 +188,11 @@ export const SALE_LIST_INFO = {
   desc: "Swagkeys·GeonWorks 디스코드 공지에서 판매 소식만 골라 정리했어요.",
 };
 
+export const SHOPPING_LIST_INFO = {
+  title: "부품 가격",
+  desc: "국내 키보드 몰이 파는 스위치를 한곳에서 둘러보세요. 여러 몰이 파는 스위치는 개당 가격으로 비교해요.",
+};
+
 /** 보던 목록의 이름 (예: 공동구매 목록, IC · 키보드 · 65% · 조회순 목록). 상세 하단 주변 글 목록의 제목 */
 export function listTitle(query: ListQuery): string {
   const parts = [BOARD_INFO[query.board].title];

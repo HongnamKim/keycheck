@@ -205,11 +205,63 @@ sudo systemctl start keycheck-update.timer
 - 다른 판매처는 폴더와 `NOTICE_IMPORT_VENDOR`(`GEONWORKS`)를 바꿔 같은 방식으로 실행합니다.
 - 끝난 뒤 묶음은 지워도 됩니다(`sudo rm -rf /opt/keycheck/notice-import`).
 
+## 부품 가격 데이터 가져오기
+
+스위치 가격(`/shopping`)은 주 1회 손으로 넣습니다. 상품과 묶음의 원본은 구글 시트(상품 탭·판매글 탭)이고, 가격은 수집 CSV에서 쌓입니다.
+
+1. 몰을 돌며 수집 CSV(`collection.csv`)와 수집 범위 CSV(`coverage.csv`)를 만듭니다.
+2. 로컬에서 준비 명령을 돌려 시트에 없는 판매글의 묶음을 채웁니다.
+3. 결과를 시트에 붙여 확인하고 고칩니다. 예전에 잘못 묶은 것도 이때 시트에서 고칩니다.
+4. 시트 두 탭을 CSV로 내려받아 상품 탭은 `products.csv`, 판매글 탭은 `listings.csv`로 이름을 바꿉니다.
+5. 네 파일(`products.csv`, `listings.csv`, `collection.csv`, `coverage.csv`)을 서버의 `/opt/keycheck/shopping/`에 둡니다.
+6. 아래 명령으로 가져옵니다. 공지 가져오기와 같은 이유로 설정은 `-e` 환경변수로 주고 `app`을 잠깐 멈춥니다.
+
+```bash
+cd /opt/keycheck
+sudo systemctl stop keycheck-update.timer
+sudo chmod -R a+rX /opt/keycheck/shopping
+sudo docker compose stop app
+sudo docker compose run --rm \
+  -e SPRING_PROFILES_ACTIVE=shopping \
+  -e SHOPPING_COMMAND=import \
+  -e SHOPPING_DIR=/import \
+  -v /opt/keycheck/shopping:/import:ro \
+  app
+sudo docker compose start app
+sudo systemctl start keycheck-update.timer
+```
+
+- 결과는 마지막 로그 한 줄(`부품 가격 가져오기 결과: productsCreated=..., productsUpdated=..., productsDeleted=..., listingsCreated=..., listingsUpdated=..., listingsHidden=..., pricesAdded=..., pricesReplaced=..., unmappedListings=...`)로 봅니다. `unmappedListings`는 숨기지 않았는데 상품에 묶이지 않은 판매글 수이니, 0이 아니면 다음 준비 때 시트를 채웁니다.
+- 파일에 오류가 있으면 오류마다 한 줄을 남기고 아무것도 쓰지 않은 채 끝납니다. 행에 걸린 오류는 `파일 이름 N행: 내용`이고, 파일이 없거나 시트가 비었거나 수집 범위와 수집이 맞지 않는 것처럼 파일 전체에 걸린 오류는 행 번호가 없습니다. 시트나 CSV를 고쳐 같은 명령을 다시 실행합니다. 같은 수집을 다시 가져와도 같은 날짜의 가격은 덮어써 기록이 늘지 않습니다.
+- 시트에서 지운 상품은 DB에서도 지워지고 그 판매글의 묶음이 풀립니다. 시트의 판매글 탭이 가리키는 판매글은 DB나 이번 수집에 있어야 합니다.
+- 시트 두 파일이 없거나, DB에 이미 상품(묶인 판매글)이 있는데 상품 탭(판매글 탭)이 비었으면 내보내기 실수로 보고 가져오지 않습니다. 처음 가져올 때만 빈 시트여도 됩니다.
+- 수집 범위에서 다 봤다(`checked_listings`)고 적은 몰·채널에서만, 이번 수집에 없는 판매글을 숨깁니다(지우지 않습니다). 다 봤다는 몰·채널에 수집한 스위치가 하나도 없으면 잘린 파일로 보고 가져오지 않습니다. 그래서 스위치를 아예 팔지 않는 몰·채널(예: 키네틱스 자사몰)은 `checked_listings`로 적지 않습니다.
+- 로컬 DB에 넣어 볼 때는 저장소 루트에서 `docker compose up -d` 후 `cd backend && SHOPPING_COMMAND=import SHOPPING_DIR=/절대/경로 ./gradlew bootRun --args='--spring.profiles.active=shopping'`로 실행합니다.
+
+## 부품 가격 준비 명령
+
+시트에 없는 판매글을 Claude가 상품에 묶어, 시트에 붙일 두 파일을 만듭니다. 서버가 아니라 로컬에서만 돌립니다. Claude 키는 앱이 `backend/.env`의 `ANTHROPIC_API_KEY`를 직접 읽으니 명령 인자나 환경변수로 넘기지 않습니다. 준비는 DB를 쓰지 않지만 앱이 뜨려면 DB가 있어야 해서 docker compose의 로컬 DB를 씁니다.
+
+1. 시트 두 탭을 CSV로 내려받아 `products.csv`, `listings.csv`로 이름을 바꾸고, 이번 `collection.csv`와 함께 저장소 밖 한 폴더에 둡니다. 시트가 비었으면 두 파일은 없어도 됩니다.
+2. 저장소 루트에서 `docker compose up -d` 후 아래 명령을 실행합니다.
+3. 같은 폴더에 생긴 `new-listings.csv`는 판매글 탭, `new-products.csv`는 상품 탭 아래에 붙여 넣고 확인합니다. 상품 키가 빈 판매글은 맞는 상품을 찾지 못했거나 애매한 것이니 직접 채우거나 빈칸으로 둡니다.
+
+```bash
+cd backend
+SUMMARIZER=claude SHOPPING_COMMAND=prepare SHOPPING_DIR=/절대/경로 ./gradlew bootRun --args='--spring.profiles.active=shopping'
+```
+
+- 결과는 마지막 로그 한 줄(`부품 가격 준비 결과: newListings=..., matched=..., unmatched=..., newProducts=...`)로 봅니다. `unmatched`는 상품 키를 빈칸으로 둔 판매글 수입니다.
+- 판매글 탭에 이미 있는 판매글은 보내지 않고, 시트에 있던 줄은 바꾸지 않습니다. 새 판매글 40건마다 Claude를 한 번 부르므로 건수만큼 비용이 듭니다.
+- 다시 실행하면 두 파일을 덮어씁니다. 붙여 넣은 뒤에 다시 돌리려면 시트를 먼저 다시 내려받습니다.
+- 두 파일은 구글 시트의 파일 > 가져오기(현재 시트에 추가)로 넣고, '텍스트를 숫자, 날짜, 수식으로 변환'(Convert text to numbers, dates, and formulas)은 끕니다. 켜 두면 `=`·`+`·`-`·`@`로 시작하는 제목이 수식이 되고 키 모양이 바뀔 수 있습니다.
+
 ## 운영 중
 
 - 로그: `sudo docker compose logs -f app` (`/opt/keycheck`에서). 갱신 기록은 `journalctl -u keycheck-update`.
 - 환경변수를 바꾼 뒤: `sudo docker compose up -d --force-recreate app`
 - 서버에서 직접 손볼 때는 타이머부터 끕니다(`sudo systemctl stop keycheck-update.timer`, 끝나면 `start`). 켜 둔 채면 새 이미지가 올라왔을 때 멈춰 둔 `app`을 다시 띄웁니다.
 - 국내 판매(`/api/sales/*`)를 처음 싣는 릴리스는 백엔드를 프론트보다 먼저 배포한다(프론트가 새 엔드포인트와 필드를 쓴다. 나머지는 없어도 무너지지 않게 돼 있지만 그 상태로 두지 않는다).
+- 부품 가격(`/api/shopping/*`)을 처음 싣는 릴리스는 백엔드 이미지를 먼저 배포하고 곧바로 서버에서 첫 가져오기(위 '부품 가격 데이터 가져오기')를 실행한다. 그 전까지 `/shopping`은 비어 있다. 백엔드 배포 전에 로컬에서 운영 DB로 가져오지 않는다(로컬 실행이 운영 이미지보다 먼저 V15 마이그레이션을 적용한다).
 - 배포 파일(`deploy/`)을 바꿨으면 4절처럼 새로 받아 덮어쓰고, compose를 바꿨으면 `sudo docker compose up -d`, 타이머 유닛을 바꿨으면 `sudo systemctl daemon-reload`.
 - Caddy 이미지는 자동으로 갱신하지 않습니다. 가끔 `sudo docker compose pull caddy && sudo docker compose up -d caddy`.

@@ -15,6 +15,7 @@ import {
   getSalePast,
   getSales,
   getSaleSchedule,
+  getShoppingList,
   type BoardFilter,
   type CategoryFilter,
   type Highlights,
@@ -25,6 +26,7 @@ import {
   type SaleCategoryFilter,
   type SaleHighlights,
   type SaleVendorFilter,
+  type ShoppingList,
   type SubFilter,
 } from "./api";
 
@@ -151,6 +153,24 @@ export async function getCachedSaleHighlights(): Promise<(SaleHighlights & { fet
     const highlights = await getSaleHighlights();
     cacheLife({ stale: 300, revalidate: 60, expire: 900 });
     return { ...highlights, fetchedAt: new Date().toISOString() };
+  } catch (err) {
+    unstable_rethrow(err);
+    console.error(err);
+    cacheLife(NO_CACHE);
+    return null;
+  }
+}
+
+/**
+ * 부품 가격 목록. search는 shoppingApiSearch(query).toString()이라 쪽이 없고, "더 보기"가 같은 캐시를 다시 쓴다.
+ * getFirstSaleBatch와 같은 캐시 수명. 실패하면 null
+ */
+export async function getCachedShoppingList(search: string): Promise<ShoppingList | null> {
+  "use cache";
+  try {
+    const list = await getShoppingList(new URLSearchParams(search));
+    cacheLife({ stale: 900, revalidate: 60, expire: 3600 });
+    return list;
   } catch (err) {
     unstable_rethrow(err);
     console.error(err);
