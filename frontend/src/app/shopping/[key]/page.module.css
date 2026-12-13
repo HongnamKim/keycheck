@@ -1,0 +1,212 @@
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.loading {
+  padding: 48px 0;
+  font-size: 16px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.picture {
+  flex: 0 1 360px;
+  min-width: 240px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.info {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.title {
+  font-size: 32px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.aka {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-body);
+}
+
+.lowest {
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.lowestLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.lowestPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.lowestAmount {
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.lowestPack {
+  font-size: 15px;
+  color: var(--color-text-body);
+}
+
+.lowestShops {
+  font-size: 14px;
+  color: var(--color-text-body);
+}
+
+.summary {
+  font-size: 14px;
+  color: var(--color-text-body);
+}
+
+.checked {
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.compareHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.compareTitle {
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.compareSub {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.offers {
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.none {
+  padding: 24px 0;
+  font-size: 16px;
+  color: var(--color-muted);
+}
+
+.notes {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+@media (max-width: 599px) {
+  .detail {
+    gap: 20px;
+  }
+
+  .picture {
+    flex: 1 1 100%;
+    aspect-ratio: 4 / 3;
+  }
+
+  .picture > div {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .title {
+    font-size: 26px;
+  }
+
+  .lowest {
+    padding: 16px;
+  }
+
+  .lowestAmount {
+    font-size: 32px;
+  }
+
+  .offers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: visible;
+    border: none;
+    background: transparent;
+  }
+}

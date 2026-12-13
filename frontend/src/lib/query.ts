@@ -146,6 +146,13 @@ export function salesNavCurrent(pathname: string): "page" | "true" | undefined {
   return undefined;
 }
 
+/** 헤더 "부품 가격" 메뉴의 aria-current. /shopping이면 "page", 상세(/shopping/…)면 "true" */
+export function shoppingNavCurrent(pathname: string): "page" | "true" | undefined {
+  if (pathname === "/shopping") return "page";
+  if (pathname.startsWith("/shopping/")) return "true";
+  return undefined;
+}
+
 /** 상세 주소의 글 ID. 양의 정수가 아니면 null */
 export function parsePostId(id: string): number | null {
   return parsePositiveInt(id);

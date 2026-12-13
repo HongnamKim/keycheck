@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PostDetail, SaleDetail } from "./api";
+import type { PostDetail, SaleDetail, SwitchDetail } from "./api";
 import {
   breadcrumbJsonLd,
   cardPhotoType,
@@ -9,6 +9,7 @@ import {
   ogPhotoUrl,
   postMetadata,
   saleMetadata,
+  shoppingMetadata,
   postTitle,
   SITE_CARD_ALT,
   SITE_URL,
@@ -194,6 +195,7 @@ describe("sitemapEntries", () => {
           { id: 12, lastModified: null },
         ],
         [{ id: 3, lastModified: null }],
+        [],
       ),
     ).toEqual([
       { url: SITE_URL },
@@ -203,6 +205,7 @@ describe("sitemapEntries", () => {
       { url: `${SITE_URL}/posts/30` },
       { url: `${SITE_URL}/posts/12` },
       { url: `${SITE_URL}/sales/3` },
+      { url: `${SITE_URL}/shopping` },
     ]);
   });
 
@@ -214,23 +217,31 @@ describe("sitemapEntries", () => {
           { id: 12, lastModified: null },
         ],
         [],
-      ).slice(4),
+        [],
+      ).slice(4, 6),
     ).toEqual([{ url: `${SITE_URL}/posts/30`, lastModified: "2026-11-07T12:30:00Z" }, { url: `${SITE_URL}/posts/12` }]);
   });
 
   it("판매 글도 lastModified를 알 때만 넣는다", () => {
-    expect(sitemapEntries([], [{ id: 3, lastModified: "2026-11-08T00:00:00Z" }]).slice(4)).toEqual([
+    expect(sitemapEntries([], [{ id: 3, lastModified: "2026-11-08T00:00:00Z" }], []).slice(4, 5)).toEqual([
       { url: `${SITE_URL}/sales/3`, lastModified: "2026-11-08T00:00:00Z" },
     ]);
   });
 
   it("글이 없어도 메인과 두 목록, 판매 목록은 담는다", () => {
-    expect(sitemapEntries([], []).map((entry) => entry.url)).toEqual([
+    expect(sitemapEntries([], [], []).map((entry) => entry.url)).toEqual([
       SITE_URL,
       `${SITE_URL}/ic`,
       `${SITE_URL}/gb`,
       `${SITE_URL}/sales`,
+      `${SITE_URL}/shopping`,
     ]);
+  });
+
+  it("사이트맵에 부품 가격 목록과 상품을 넣는다", () => {
+    const entries = sitemapEntries([], [], [{ key: "cherry-mx2a-black", lastModified: "2026-12-12" }]);
+    expect(entries).toContainEqual({ url: `${SITE_URL}/shopping` });
+    expect(entries).toContainEqual({ url: `${SITE_URL}/shopping/cherry-mx2a-black`, lastModified: "2026-12-12" });
   });
 });
 
@@ -358,5 +369,39 @@ describe("saleMetadata", () => {
 
   it("openGraph는 사이트 기본 카드에 판매 상세 주소를 둔다", () => {
     expect(saleMetadata(sale()).openGraph).toEqual(siteOpenGraph("/sales/7"));
+  });
+});
+
+describe("shoppingMetadata", () => {
+  const detail: SwitchDetail = {
+    key: "cherry-mx2a-black",
+    brand: "체리",
+    nameKo: "MX2A 흑축",
+    nameEn: null,
+    aliases: [],
+    switchType: "LINEAR",
+    silent: false,
+    magnetic: false,
+    shopCount: 2,
+    lowestUnitPrice: 244,
+    lowestPackQuantity: 450,
+    lowestShops: ["스웨그키"],
+    checkedOn: "2026-12-12",
+    offers: [],
+    imageUrl: null,
+    imageShopLabel: null,
+  };
+
+  it("부품 가격 상세 메타데이터", () => {
+    const meta = shoppingMetadata(detail);
+
+    expect(meta.title).toBe("체리 MX2A 흑축 가격 비교");
+    expect(meta.description).toBe("국내 몰 2곳의 체리 MX2A 흑축 가격을 개당 가격으로 비교해요.");
+    expect(meta.alternates?.canonical).toBe("/shopping/cherry-mx2a-black");
+    expect(meta.openGraph).toEqual(siteOpenGraph("/shopping/cherry-mx2a-black"));
+  });
+
+  it("파는 몰이 없으면 설명이 달라진다", () => {
+    expect(shoppingMetadata({ ...detail, shopCount: 0 }).description).toBe("국내 몰의 체리 MX2A 흑축 가격을 모아 봐요.");
   });
 });

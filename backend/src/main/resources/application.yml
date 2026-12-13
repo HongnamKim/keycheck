@@ -142,3 +142,8 @@ keycheck:
     import:
       dir: ${NOTICE_IMPORT_DIR:}
       vendor: ${NOTICE_IMPORT_VENDOR:}
+  shopping:
+    # 부품 가격 명령(shopping 프로필에서만 실행). import | prepare
+    command: ${SHOPPING_COMMAND:}
+    # products.csv, listings.csv, collection.csv, coverage.csv가 든 폴더
+    dir: ${SHOPPING_DIR:}

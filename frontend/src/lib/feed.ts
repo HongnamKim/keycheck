@@ -99,6 +99,32 @@ export function readSnapshot<T extends { id: number } = PostCard>(raw: string | 
   return s;
 }
 
+/** 서버가 준 목록 전체를 한 묶음씩 늘려 그리는 목록(부품 가격)의 저장본: 그린 개수와 스크롤 위치 */
+export interface GridSnapshot {
+  count: number;
+  scrollY: number;
+  /** 저장한 시각(ms) */
+  savedAt: number;
+}
+
+/** 부품 가격 목록의 저장본을 읽는다. 없거나 깨졌거나 30분이 지났으면 null */
+export function readGridSnapshot(raw: string | null, now: number): GridSnapshot | null {
+  if (raw === null) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof value !== "object" || value === null) return null;
+
+  const s = value as GridSnapshot;
+  const valid =
+    Number.isInteger(s.count) && s.count > 0 && typeof s.scrollY === "number" && typeof s.savedAt === "number";
+  if (!valid || now - s.savedAt > SNAPSHOT_MAX_AGE_MS) return null;
+  return s;
+}
+
 /** 저장본으로 이어서 시작한다 */
 export function fromSnapshot<T extends { id: number }>(snapshot: FeedSnapshot<T>): FeedState<T> {
   return {

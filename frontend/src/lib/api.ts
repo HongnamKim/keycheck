@@ -442,6 +442,112 @@ export async function getSaleHighlights(): Promise<SaleHighlights> {
   return res.json();
 }
 
+export type SwitchType = "LINEAR" | "TACTILE" | "CLICKY";
+export type PriceKind = "UNIT" | "NO_UNIT" | "STALE" | "SOLD_OUT";
+export type StockStatus = "ON_SALE" | "LOW_STOCK" | "SOLD_OUT";
+
+export interface SwitchTile {
+  key: string;
+  brand: string;
+  nameKo: string;
+  switchType: SwitchType | null;
+  silent: boolean;
+  magnetic: boolean;
+  priceKind: PriceKind;
+  /** 대표 판매 단위의 몰 표시 가격(원) */
+  price: number | null;
+  unitPrice: number | null;
+  packQuantity: number | null;
+  /** yyyy-MM-dd */
+  lastCheckedOn: string | null;
+  shopCount: number;
+  shopLabel: string | null;
+  /** 상품 사진(가로 640px 이하 WebP). 없으면 null */
+  imageUrl: string | null;
+}
+
+export interface ShopFacet {
+  code: string;
+  label: string;
+}
+
+export interface ShoppingList {
+  items: SwitchTile[];
+  brands: string[];
+  shops: ShopFacet[];
+  /** yyyy-MM-dd */
+  checkedOn: string | null;
+}
+
+export interface Offer {
+  listingId: number;
+  shopLabel: string;
+  channelLabel: "스마트스토어" | null;
+  variantNote: string | null;
+  multiSwitch: boolean;
+  priceKrw: number;
+  packQuantity: number | null;
+  unitPriceKrw: number | null;
+  stockStatus: StockStatus;
+  /** yyyy-MM-dd */
+  checkedOn: string;
+  stale: boolean;
+  cheapest: boolean;
+  url: string;
+}
+
+export interface SwitchDetail {
+  key: string;
+  brand: string;
+  nameKo: string;
+  nameEn: string | null;
+  aliases: string[];
+  switchType: SwitchType | null;
+  silent: boolean;
+  magnetic: boolean;
+  shopCount: number;
+  lowestUnitPrice: number | null;
+  lowestPackQuantity: number | null;
+  lowestShops: string[];
+  /** yyyy-MM-dd */
+  checkedOn: string | null;
+  offers: Offer[];
+  /** 상품 사진(가로 640px 이하 WebP). 없으면 null */
+  imageUrl: string | null;
+  /** 사진을 가져온 몰 이름. 사진이 없으면 null */
+  imageShopLabel: string | null;
+}
+
+export interface ShoppingSitemapItem {
+  key: string;
+  lastModified: string | null;
+}
+
+/** 부품 가격 스위치 목록. search는 shoppingApiSearch의 결과. 서버와 브라우저 모두에서 부른다 */
+export async function getShoppingList(search: URLSearchParams): Promise<ShoppingList> {
+  const res = await apiFetch(`/api/shopping/switches?${search}`);
+  if (!res.ok) throw new Error(`부품 가격 목록 조회 실패: ${res.status}`);
+  return res.json();
+}
+
+/** 없는 스위치면 null */
+export async function getSwitch(key: string): Promise<SwitchDetail | null> {
+  const res = await apiFetch(`/api/shopping/switches/${encodeURIComponent(key)}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`부품 가격 상세 조회 실패: ${res.status}`);
+  return res.json();
+}
+
+/** 상세 페이지와 generateMetadata가 함께 쓰는 서버 호출. 한 요청에서 한 번만 부른다 */
+export const getSwitchForPage = cache((key: string) => getSwitch(key));
+
+/** 사이트맵에 넣을 스위치. 서버에서 부른다 */
+export async function getShoppingSitemap(): Promise<ShoppingSitemapItem[]> {
+  const res = await apiFetch("/api/shopping/sitemap");
+  if (!res.ok) throw new Error(`부품 가격 사이트맵 조회 실패: ${res.status}`);
+  return res.json();
+}
+
 /** 사이트맵에 넣을 판매 건. 서버에서 부른다 */
 export async function getSaleSitemap(): Promise<SitemapPost[]> {
   const res = await apiFetch("/api/sales/sitemap");
